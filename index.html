@@ -438,6 +438,11 @@ a.li:hover{background:var(--yl);color:#000;transform:translate(-1px,-1px)}
 .bqa .b.sm{height:32px;padding:0 10px}
 @media(max-width:420px){.bqa .b.sm span{display:none}.bqa .b.sm{width:34px;padding:0}.li.bq{gap:8px 10px}}
 @media(max-width:520px){.top{flex-wrap:wrap}.brand{flex-basis:100%}}
+/* lensa liquid glass saat menu diseret */
+.chips{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lens{position:fixed;left:0;top:0;z-index:30;overflow:hidden;pointer-events:none;border:2.5px solid var(--ln);border-radius:99px!important;background:var(--bg);box-shadow:4px 5px 0 var(--ln)}
+.lens .chips{position:absolute;left:0;top:0;margin:0;overflow:visible;transform-origin:0 0}
+.lens::after{content:"";position:absolute;inset:0;border-radius:99px!important;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 40%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),inset 7px 0 9px rgba(255,60,120,.3),inset -7px 0 9px rgba(0,160,255,.35)}
 </style>
 </head>
 <body>
@@ -2641,6 +2646,54 @@ const setTheme=d=>{document.documentElement.classList.toggle('d',d);const m=$('m
 $('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('d');setTheme(d);try{localStorage.setItem('nx-theme2',d?'d':'l')}catch{}};
 try{if(localStorage.getItem('nx-theme2')==='d')setTheme(true)}catch{}
 ic();route();ping();
+</script>
+<script>
+(()=>{
+  let row,lens,copy,x,sx,sy,raf,target,block=false;
+  const K=1.35;
+  function draw(){
+    if(!lens)return;
+    const r=row.getBoundingClientRect();
+    if(x>r.right-36)row.scrollLeft+=6;
+    if(x<r.left+36)row.scrollLeft-=6;
+    const chips=[...row.querySelectorAll('.chip')];
+    const dist=c=>{const b=c.getBoundingClientRect();return Math.abs(b.left+b.width/2-x)};
+    target=chips.reduce((a,c)=>dist(c)<dist(a)?c:a);
+    const b=target.getBoundingClientRect(),w=Math.max(96,b.width*K),h=b.height*1.7;
+    const cx=Math.min(r.right,Math.max(r.left,x)),cy=b.top+b.height/2;
+    lens.style.cssText=`width:${w}px;height:${h}px;transform:translate(${cx-w/2}px,${cy-h/2}px)`;
+    copy.style.width=r.width+'px';
+    copy.style.transform=`translate(${w/2-2.5-(cx-r.left+row.scrollLeft)*K}px,${h/2-2.5-(cy-r.top)*K}px) scale(${K})`;
+    raf=requestAnimationFrame(draw);
+  }
+  function end(pick){
+    cancelAnimationFrame(raf);
+    if(lens){
+      lens.remove();lens=null;
+      block=true;setTimeout(()=>block=false,60);
+      if(pick&&target)target.click();
+    }
+    row=null;
+  }
+  addEventListener('pointerdown',e=>{
+    end(false);
+    const c=e.target.closest('.chips .chip');
+    if(c){row=c.closest('.chips');x=sx=e.clientX;sy=e.clientY}
+  });
+  addEventListener('pointermove',e=>{
+    if(!row)return;
+    x=e.clientX;
+    if(lens||Math.abs(x-sx)<8||Math.abs(x-sx)<Math.abs(e.clientY-sy))return;
+    lens=document.createElement('div');lens.className='lens';
+    copy=row.cloneNode(true);copy.removeAttribute('id');
+    lens.appendChild(copy);document.body.appendChild(lens);
+    draw();
+  });
+  addEventListener('pointerup',()=>end(true));
+  addEventListener('pointercancel',()=>end(false));
+  addEventListener('click',e=>{if(block&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
+  addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.chips'))e.preventDefault()});
+})();
 </script>
 </body>
 </html>
