@@ -439,7 +439,7 @@ a.li:hover{background:var(--yl);color:#000;transform:translate(-1px,-1px)}
 @media(max-width:420px){.bqa .b.sm span{display:none}.bqa .b.sm{width:34px;padding:0}.li.bq{gap:8px 10px}}
 @media(max-width:520px){.top{flex-wrap:wrap}.brand{flex-basis:100%}}
 /* lensa liquid glass saat menu diseret */
-.chips{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.chips{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .lens{position:fixed;left:0;top:0;z-index:30;overflow:hidden;pointer-events:none;border:2.5px solid var(--ln);border-radius:99px!important;background:var(--bg);box-shadow:4px 5px 0 var(--ln)}
 .lens .chips{position:absolute;left:0;top:0;margin:0;overflow:visible;transform-origin:0 0}
 .lens::after{content:"";position:absolute;inset:0;border-radius:99px!important;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 40%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),inset 7px 0 9px rgba(255,60,120,.3),inset -7px 0 9px rgba(0,160,255,.35)}
@@ -2649,7 +2649,7 @@ ic();route();ping();
 </script>
 <script>
 (()=>{
-  let row,lens,copy,x,sx,sy,raf,target,block=false;
+  let row,lens,copy,x,sx,sy,raf,target,hold,block=false;
   const K=1.35;
   function draw(){
     if(!lens)return;
@@ -2667,7 +2667,7 @@ ic();route();ping();
     raf=requestAnimationFrame(draw);
   }
   function end(pick){
-    cancelAnimationFrame(raf);
+    clearTimeout(hold);cancelAnimationFrame(raf);
     if(lens){
       lens.remove();lens=null;
       block=true;setTimeout(()=>block=false,60);
@@ -2678,17 +2678,22 @@ ic();route();ping();
   addEventListener('pointerdown',e=>{
     end(false);
     const c=e.target.closest('.chips .chip');
-    if(c){row=c.closest('.chips');x=sx=e.clientX;sy=e.clientY}
+    if(!c||e.button)return;
+    row=c.closest('.chips');x=sx=e.clientX;sy=e.clientY;
+    hold=setTimeout(()=>{
+      lens=document.createElement('div');lens.className='lens';
+      copy=row.cloneNode(true);copy.removeAttribute('id');
+      lens.appendChild(copy);document.body.appendChild(lens);
+      draw();
+    },220);
   });
   addEventListener('pointermove',e=>{
     if(!row)return;
     x=e.clientX;
-    if(lens||Math.abs(x-sx)<8||Math.abs(x-sx)<Math.abs(e.clientY-sy))return;
-    lens=document.createElement('div');lens.className='lens';
-    copy=row.cloneNode(true);copy.removeAttribute('id');
-    lens.appendChild(copy);document.body.appendChild(lens);
-    draw();
+    if(!lens&&Math.hypot(x-sx,e.clientY-sy)>8)end(false);
   });
+  addEventListener('touchmove',e=>{if(lens&&e.cancelable)e.preventDefault()},{passive:false});
+  addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.chips'))e.preventDefault()});
   addEventListener('pointerup',()=>end(true));
   addEventListener('pointercancel',()=>end(false));
   addEventListener('click',e=>{if(block&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
