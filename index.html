@@ -488,6 +488,67 @@ a.nw:hover{--fg:#000;--mut:#333}
 .sfa audio{width:100%;margin-top:8px;border:2px solid var(--ln)}
 .sfa:empty{display:none}
 @media(max-width:420px){.adh img{width:92px}.gq .mg{font-size:28px;min-width:72px}.nw img{width:72px;height:54px}}
+
+/* ===== UPGRADE TAMPILAN (samain web profil) ===== */
+:root{--bg:#f0f2f7;--cd:#fff;--in:#fff;--fg:#111;--mut:#3a3a3a;--ln:#111;--ac:#2f7bff;--ac2:#1b4fd6;--yl:#dfe6f5;--ok:#22b573;--dk:#111;--dkf:#fff;
+  --sh:4px 4px 0 #111;--sh-sm:2px 2px 0 #111;--bd:2.5px solid #111;--ease:cubic-bezier(.22,1,.36,1);--soft:cubic-bezier(.25,.8,.25,1)}
+:root.d{--bg:#0c0f16;--cd:#151a24;--in:#11151e;--fg:#f4f4f4;--mut:#c2c2cc;--ln:#f4f4f4;--ac:#4d9dff;--ac2:#2b6fe0;--yl:#cfe0ff;--ok:#25e07f;--dk:#f4f4f4;--dkf:#151a24;
+  --sh:4px 4px 0 #f4f4f4;--sh-sm:2px 2px 0 #f4f4f4;--bd:2.5px solid #f4f4f4}
+body{overflow-x:hidden}
+@keyframes ux-pop{0%{transform:scale(1)}45%{transform:scale(1.18) rotate(-6deg)}100%{transform:scale(1)}}
+@keyframes ux-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+
+/* header: kotak biru muter kaya di profil */
+.brand>svg.ico{display:none}
+.brand::before{content:"";width:13px;height:13px;flex:none;background:var(--ac);border:2px solid var(--ln);box-shadow:var(--sh-sm);transition:transform .5s var(--ease),background .3s}
+.brand{transition:letter-spacing .45s var(--ease)}
+.brand:hover{letter-spacing:1.5px}
+.brand:hover::before{transform:rotate(180deg) scale(1.2);background:var(--ac2)}
+.st{color:#06230f}.st i{background:#06230f}.st.off{color:#fff}.st.off i{background:#fff}
+
+/* tombol */
+.ghost,.b,.chip,.modal-close{transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .25s var(--soft),color .25s var(--soft)}
+.ghost svg.ico,.b svg.ico:not(.spin){transition:transform .55s var(--ease)}
+.ghost:hover,.b:hover,.chip:hover,.bgsw button:hover,.ach button:hover,.seg button:hover,.epg a:hover{background:var(--ac);color:#fff}
+.ghost:hover svg.ico{transform:rotate(180deg)}
+.ghost:active svg.ico{transform:rotate(360deg) scale(.85)}
+.b:hover svg.ico:not(.spin){transform:rotate(-12deg) scale(1.2)}
+.b.k:hover,.b.p:hover{background:var(--ac2);color:#fff}
+.b.wa:hover{background:#1fbd5a;color:#000}
+.chip.on{background:var(--ac);color:#fff;animation:ux-pop .45s var(--ease)}
+
+.sec,.sec2{background:var(--fg);color:var(--cd)}
+
+/* kartu tools + tilt saat scroll */
+.grid .tl{position:relative;
+  transition:box-shadow .35s var(--ease),background .3s var(--soft),color .3s var(--soft)}
+.grid .tl:hover,.grid .tl:focus-visible{background:var(--ac);color:#fff;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ln)}
+.grid .tl:hover span{color:#fff}
+.grid .tl:active{transform:translate(3px,3px);box-shadow:none;transition-duration:.08s}
+.ib,.drop .big-ic,.shd .ib{background:var(--fg);color:var(--cd)}
+.ib{transition:transform .45s var(--ease)}
+.ib svg.ico{transition:transform .55s var(--ease)}
+.tl:hover .ib{transform:rotate(-8deg) scale(1.08)}
+.tl:hover .ib svg.ico,.th:hover .ib svg.ico{transform:rotate(360deg) scale(1.1)}
+
+/* animasi muncul */
+.ux-rv{opacity:0!important;transform:translateY(24px) scale(.985)!important}
+.grid .tl.ux-go,.ux-go{transition:opacity .65s var(--ease),transform .65s var(--ease),box-shadow .35s var(--ease),background .3s var(--soft),color .3s var(--soft);transition-delay:var(--d,0ms)}
+.grid .tl.ux-go:hover{transition-delay:0ms}
+.th,.stat,.g,.li:not(.bq),.kc,.inv{animation:ux-in .45s var(--ease) backwards}
+
+/* kartu kecil, popup, detail */
+.kc,.inv,.g,.drop,a.li,.stat{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--soft)}
+.kc:hover,.inv:hover,.g:hover,a.li:hover,.stat:hover,.drop:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ln)}
+.kcv img{transition:transform .55s var(--ease)}.kc:hover .kcv img{transform:scale(1.1)}
+.drop:hover .big-ic{animation:ux-pop .6s var(--ease)}
+.spn{animation:ux-in .35s var(--ease) both}
+input:focus,select:focus,textarea:focus{box-shadow:4px 4px 0 var(--ac)}
+.cbox{outline-color:var(--ac)}.cbox i{border-color:var(--ac)}
+.cbox{background-image:linear-gradient(rgba(77,157,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(77,157,255,.6) 1px,transparent 1px)}
+#toast{background:var(--ac);color:#fff;border-color:var(--ln);box-shadow:var(--sh)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 </head>
 <body>
@@ -3308,6 +3369,29 @@ ic();route();ping();
   addEventListener('pointercancel',()=>end(false));
   addEventListener('click',e=>{if(block&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
   addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.chips'))e.preventDefault()});
+})();
+</script>
+<script>
+/* ===== UPGRADE TAMPILAN: animasi aja, tidak menyentuh fungsi ===== */
+(()=>{
+  const root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
+  const paint=()=>{const c=root.classList.contains('d')?'#0c0f16':'#f0f2f7';if(meta&&meta.content!==c)meta.content=c};
+  new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['class']});paint();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver)return;
+
+  const seen=new WeakSet();
+  /* sama kaya web profil: muncul pas masuk layar, hilang lagi pas keluar */
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('ux-rv',!e.isIntersecting)),{threshold:.1,rootMargin:'0px 0px -8% 0px'});
+  const scan=()=>{
+    document.querySelectorAll('#view .grid .tl, .ft').forEach(el=>{
+      if(seen.has(el))return;
+      seen.add(el);
+      el.style.setProperty('--d',([...el.parentNode.children].indexOf(el)%6*40)+'ms');
+      el.classList.add('ux-go','ux-rv');io.observe(el);
+    });
+  };
+  new MutationObserver(scan).observe(document.getElementById('view'),{childList:true,subtree:true});
+  scan();
 })();
 </script>
 </body>
