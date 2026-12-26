@@ -872,7 +872,7 @@ cap:j=>{
   return{title:String(r.title||j.caption||'CapCut').trim(),sub:r.author_name||j.caption,thumb:r.cover_url,info:[['Author',r.author_name]],dl}
 },
 
-tt:j=>({title:j.title,thumb:j.thumbnail,dl:(j.download_links||[]).map((x,i)=>{const a=/mp3|audio/i.test(x.type);return{t:a?'audio':'video',l:x.type,u:x.url,n:'tiktok-'+(i+1)+(a?'.mp3':'.mp4')}})}),
+tt:j=>({title:j.title,thumb:j.thumbnail,dl:(j.download_links||[]).map((x,i)=>{const a=/mp3|audio/i.test(x.type),f=!a&&(/photo|image|foto|slide|jpe?g|png|webp/i.test(x.type)||/\.(jpe?g|png|webp|heic)(\?|#|$)/i.test(x.url));return{t:a?'audio':f?'image':'video',l:f?'Foto '+(i+1):x.type,u:x.url,n:'tiktok-'+(i+1)+(a?'.mp3':f?'.jpg':'.mp4')}})}),
 spo:j=>{const d=j.data||{};return{title:d.title,sub:d.artist,thumb:d.thumbnail,info:[['Durasi',d.duration]],dl:[{t:'audio',l:'Preview',u:d.preview,n:'preview.mp3'},{t:'audio',l:'Full MP3',u:d.url,n:(d.title||'spotify')+'.mp3'}]}},
 mf:j=>{
   const d=j.result||j.data||{};
@@ -1509,6 +1509,27 @@ async function shareWa(b,link,name,btn){
 }
 
 /* ===== render hasil ===== */
+/* TikTok, Instagram, Pinterest, CapCut: link yang gagal diputar sebagai video dicek, kalau ternyata gambar ditampilkan sebagai foto */
+document.addEventListener('error',e=>{
+  const v=e.target;
+  if(!v||v.tagName!=='VIDEO')return;
+  const li=v.closest('.li'),b=li&&li.querySelector('[data-a="dl"]');
+  if(!b||!/^#\/(tiktok|instagram|pin|capcut)\b/.test(location.hash))return;
+  const u=b.dataset.u,nama=b.dataset.n.replace(/\.\w+$/,'')+'.jpg',no=[...li.parentNode.children].indexOf(li),probe=new Image();
+  probe.referrerPolicy='no-referrer';
+  probe.onload=()=>{
+    if(!li.isConnected)return;
+    const res=li.closest('.res');
+    let gal=res.querySelector('.gal');
+    if(!gal){gal=document.createElement('div');gal.className='gal';li.before(gal)}
+    const g=document.createElement('div');
+    g.className='g';g.dataset.no=no;
+    g.innerHTML=`<img referrerpolicy="no-referrer" src="${esc(u)}"><button class="b sm" data-a="dl" data-u="${esc(u)}" data-n="${esc(nama)}"><i data-lucide="download"></i>Foto</button>`;
+    gal.insertBefore(g,[...gal.children].find(x=>+x.dataset.no>no)||null);
+    li.remove();ic();
+  };
+  probe.src=u;
+},true);
 const IC={audio:'music',video:'film',file:'file-down',link:'link'};
 const row=(x,i)=>`<div class="li" style="--i:${i}"><i data-lucide="${IC[x.t]||'file'}"></i><div class="g1"><b>${esc(x.l)}</b>${x.t==='audio'?`<audio controls preload="none" src="${esc(x.u)}"></audio>`:x.t==='video'?`<video controls playsinline preload="metadata" src="${esc(x.u)}"></video>`:''}</div>${x.t==='link'?`<a class="b sm" href="${esc(x.u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i></a>`:x.direct?`<a class="b k sm" href="${esc(x.u)}" target="_blank" rel="noopener" download="${esc(x.n||'')}"><i data-lucide="download"></i>Unduh</a>`:`<button class="b sm" data-a="dl" data-u="${esc(x.u)}" data-n="${esc(x.n||'')}"><i data-lucide="download"></i></button>`}<button class="b sm" data-a="cp" data-u="${esc(x.u)}"><i data-lucide="copy"></i></button></div>`;
 function ayatHtml(m){
